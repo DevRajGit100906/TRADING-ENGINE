@@ -1,0 +1,36 @@
+# Secrets & local data
+.env
+.env.*
+data/
+models/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# C++ / CMake / pybind
+build/
+*.o
+*.obj
+*.so
+*.pyd
+*.a
+*.dll
+*.exe
+CMakeCache.txt
+CMakeFiles/
+
+# Rust
+target/
+
+# Node / web
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+*.log
