@@ -34,3 +34,12 @@ dist/
 # OS / editor
 .DS_Store
 *.log
+
+# Tokens & credentials
+secrets/
+*.token
+access_token*
+request_token*
+kite_token*
+*.pem
+*.key
