@@ -5,6 +5,7 @@ data/
 models/
 
 # Python
+*/__pycache__/
 __pycache__/
 *.py[cod]
 .venv/
@@ -43,3 +44,6 @@ request_token*
 kite_token*
 *.pem
 *.key
+
+# Reference doc, not source
+build-plan.html

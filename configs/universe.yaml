@@ -1,0 +1,45 @@
+exchange: NSE
+stocks:
+- symbol: RELIANCE
+  instrument_token: 738561
+  tick_size: 0.1
+  lot_size: 1
+- symbol: HDFCBANK
+  instrument_token: 341249
+  tick_size: 0.05
+  lot_size: 1
+- symbol: ICICIBANK
+  instrument_token: 1270529
+  tick_size: 0.1
+  lot_size: 1
+- symbol: INFY
+  instrument_token: 408065
+  tick_size: 0.1
+  lot_size: 1
+- symbol: TCS
+  instrument_token: 2953217
+  tick_size: 0.1
+  lot_size: 1
+- symbol: SBIN
+  instrument_token: 779521
+  tick_size: 0.1
+  lot_size: 1
+- symbol: ITC
+  instrument_token: 424961
+  tick_size: 0.05
+  lot_size: 1
+- symbol: LT
+  instrument_token: 2939649
+  tick_size: 0.1
+  lot_size: 1
+- symbol: BHARTIARTL
+  instrument_token: 2714625
+  tick_size: 0.1
+  lot_size: 1
+- symbol: AXISBANK
+  instrument_token: 1510401
+  tick_size: 0.1
+  lot_size: 1
+index:
+  symbol: NIFTY 50
+  instrument_token: 256265
