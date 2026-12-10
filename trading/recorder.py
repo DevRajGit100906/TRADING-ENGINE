@@ -33,6 +33,32 @@ from trading.kite_client import get_ticker
 from trading.universe import load_universe, safe_name
 IST = timezone(timedelta(hours=5, minutes=30))
 DEPTH_LEVELS = 5
+def to_ist(value):
+    """Kite sends naive datetimes that are IST wall-clock. Say so explicitly.
+
+    Without this, received_at - exchange_timestamp raises TypeError: you
+    cannot subtract a naive datetime from an aware one. Measuring that gap is
+    the whole reason both columns exist, so the tag has to go on here.
+    """
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        return value.replace(tzinfo=IST)
+    return value.astimezone(IST)
+def live_level(levels, i):
+    """Return depth level i, or an empty dict if that level holds no order.
+
+    Kite ALWAYS sends exactly 5 levels per side and pads unused ones with
+    price 0.0 / quantity 0 / orders 0. Storing those zeros verbatim would be a
+    lie: a price of zero is not a resting order, and any model reading it as
+    one will believe the stock traded at nothing.
+    """
+    if i >= len(levels):
+        return {}
+    level = levels[i] or {}
+    if not level.get("price") and not level.get("quantity"):
+        return {}
+    return level
 def flatten(tick: dict, symbol: str, received_at: datetime) -> dict:
     """Turn one nested tick dict into one flat row.
 
@@ -44,8 +70,8 @@ def flatten(tick: dict, symbol: str, received_at: datetime) -> dict:
     """
     row: dict = {
         "received_at": received_at,
-        "exchange_timestamp": tick.get("exchange_timestamp"),
-        "last_trade_time": tick.get("last_trade_time"),
+        "exchange_timestamp": to_ist(tick.get("exchange_timestamp")),
+        "last_trade_time": to_ist(tick.get("last_trade_time")),
         "symbol": symbol,
         "instrument_token": tick.get("instrument_token"),
         "last_price": tick.get("last_price"),
@@ -64,11 +90,28 @@ def flatten(tick: dict, symbol: str, received_at: datetime) -> dict:
     for api_side, prefix in (("buy", "bid"), ("sell", "ask")):
         levels = depth.get(api_side) or []
         for i in range(DEPTH_LEVELS):
-            level = levels[i] if i < len(levels) else {}
+            level = live_level(levels, i)
             row[f"{prefix}_price_{i}"] = level.get("price")
             row[f"{prefix}_qty_{i}"] = level.get("quantity")
             row[f"{prefix}_orders_{i}"] = level.get("orders")
     return row
+def enforce_schema(df):
+    """Pin the depth columns to fixed dtypes before writing.
+
+    If a level is empty for an entire session - common for the deeper rungs of
+    a quiet stock - the column arrives as all-None and pandas types it as
+    `object`. Parquet then records it as a null column, and concatenating that
+    file with a normal day raises a schema mismatch. Pinning the types here
+    means every daily file has the same shape, forever.
+    """
+    for i in range(DEPTH_LEVELS):
+        for prefix in ("bid", "ask"):
+            df[f"{prefix}_price_{i}"] = df[f"{prefix}_price_{i}"].astype("float64")
+            df[f"{prefix}_qty_{i}"] = df[f"{prefix}_qty_{i}"].astype("Int64")
+            df[f"{prefix}_orders_{i}"] = df[f"{prefix}_orders_{i}"].astype("Int64")
+    return df
+
+
 def write_atomic(df: pd.DataFrame, path: Path) -> None:
     """Write to a temp file, then rename over the target.
 
@@ -143,7 +186,7 @@ def main() -> None:
             return
         total = 0
         for symbol, rows in snapshot.items():
-            df = pd.DataFrame(rows)
+            df = enforce_schema(pd.DataFrame(rows))
             write_atomic(df, outdir / f"{safe_name(symbol)}.parquet")
             total += len(rows)
         counters["written"] = total

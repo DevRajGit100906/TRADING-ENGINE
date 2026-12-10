@@ -45,12 +45,19 @@ def render(symbol: str, tick: dict) -> str:
     if volume is not None:
         line2 += f"   vol {volume:,}"
     out = ["", head, line2, "  " + "-" * 44]
-    depth = tick.get("depth") or {}
-    bids = depth.get("buy") or []
-    asks = depth.get("sell") or []
-    if not bids and not asks:
-        out.append("  (no depth - this instrument is an index, not a stock)")
+    depth = tick.get("depth")
+    if not depth:
+        out.append("  (no depth - this is an index, not a stock)")
         return "\n".join(out)
+    # Kite pads unused levels with price 0.0. That is absence, not an
+    # order, so it must not be drawn as a rung on the ladder.
+    bids = [l for l in (depth.get("buy") or []) if l.get("price")]
+    asks = [l for l in (depth.get("sell") or []) if l.get("price")]
+    if not bids and not asks:
+        out.append("  (book is empty - market closed, or nothing resting)")
+        return "\n".join(out)
+    if not asks:
+        out.append("  (no asks resting)")
     for level in reversed(asks[:5]):
         out.append(
             f"  ASK {fmt_price(level.get('price'))}"
@@ -64,6 +71,8 @@ def render(symbol: str, tick: dict) -> str:
         out.append(f"  {'-' * 14} spread {spread:.2f} {'-' * 14}")
     else:
         out.append("  " + "-" * 44)
+    if not bids:
+        out.append("  (no bids resting)")
     for level in bids[:5]:
         out.append(
             f"  BID {fmt_price(level.get('price'))}"
