@@ -1,5 +1,5 @@
-"""Shared - read configs/universe.yaml and answer the two questions every script asks.
-
+"""
+Shared - read configs/universe.yaml and answer the two questions every script asks.
 Ticks arrive tagged with instrument_token, a NUMBER. Every data script needs
 the same two lookups: which tokens do I subscribe to, and which symbol does
 this number belong to. Putting that in one place means the probe, the recorder
@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 UNIVERSE_PATH = ROOT / "configs" / "universe.yaml"
 HINT = "Build it first:\n    python -m trading.build_universe"
 def safe_name(symbol: str) -> str:
-    """Turn a trading symbol into something usable as a filename.
-
+    """
+    Turn a trading symbol into something usable as a filename.
     'NIFTY 50' has a space in it, which makes for miserable shell paths.
     """
     return symbol.replace(" ", "").replace("/", "-")

@@ -1,23 +1,19 @@
-"""Step 5 - the Kite login flow, as a web server that runs for about 30 seconds.
-
+"""
+Step 5 - the Kite login flow, as a web server that runs for about 30 seconds.
 The whole point of this file is that YOUR PASSWORD NEVER TOUCHES YOUR CODE.
 You type it on Zerodha's own site. Zerodha then hands your browser a short-lived
 "request token", and this server trades that token - plus the api_secret, which
-never leaves your machine - for an "access token" that is good until 06:00 IST
-tomorrow.
-
+never leaves your machine - for an "access token" that is good until 06:00 IST tomorrow.
     you -> GET  /                 -> redirect to kite.zerodha.com
     you -> (log in on Zerodha, password + 2FA, on THEIR page)
     Zerodha -> GET /auth/callback?request_token=xxx&status=success
             -> server exchanges xxx + api_secret for an access token
             -> secrets/kite_token.json, chmod 0600
-
 Why two tokens instead of one: the request token travels back through your
 BROWSER, so it is visible in the URL bar, in history, and in any proxy log. It
 is therefore made deliberately useless on its own - single-use, short-lived,
 and worthless without the secret. Only the server-side exchange produces
 something valuable. That is the entire security design.
-
     uvicorn server.auth_server:app --port 8000
 """
 from __future__ import annotations
@@ -45,8 +41,8 @@ if not API_KEY or not API_SECRET:
 app = FastAPI(title="Kite login")
 kite = KiteConnect(api_key=API_KEY)
 def _page(title: str, body: str) -> HTMLResponse:
-    """Wrap a fragment in a readable HTML page.
-
+    """
+    Wrap a fragment in a readable HTML page.
     The leading underscore is Python's convention for "internal, not part of
     the public surface". It is not enforced; it is a message to the reader.
     """
@@ -60,8 +56,8 @@ def start_login() -> RedirectResponse:
     return RedirectResponse(kite.login_url())
 @app.get("/auth/callback")
 def callback(request_token: str = "", status: str = "") -> HTMLResponse:
-    """Zerodha sends the browser here after a login attempt.
-
+    """
+    Zerodha sends the browser here after a login attempt.
     FastAPI reads both parameters straight out of the query string by name and
     checks their types - that is what the annotations are for. The "" defaults
     mean a malformed callback renders an error page instead of a 422.

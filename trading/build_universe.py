@@ -1,13 +1,10 @@
 """Step 6 - turn 11 ticker symbols into the numbers the rest of the system uses.
-
 Run once. Its OUTPUT, configs/universe.yaml, is the thing that matters: the
 script itself is disposable, the file it writes is a dependency of nearly
 everything that follows.
-
 Why it is needed at all: the WebSocket does not speak in names. You subscribe
 with instrument_token - an integer - and ticks come back tagged with that same
 integer. So somebody has to look the numbers up once and write them down.
-
     python -m trading.build_universe
 """
 from __future__ import annotations

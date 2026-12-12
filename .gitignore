@@ -3,7 +3,6 @@
 .env.*
 data/
 models/
-
 # Python
 */__pycache__/
 __pycache__/
@@ -12,7 +11,7 @@ __pycache__/
 venv/
 *.egg-info/
 .pytest_cache/
-
+.vscode
 # C++ / CMake / pybind
 build/
 *.o
@@ -24,18 +23,14 @@ build/
 *.exe
 CMakeCache.txt
 CMakeFiles/
-
 # Rust
 target/
-
 # Node / web
 node_modules/
 dist/
-
 # OS / editor
 .DS_Store
 *.log
-
 # Tokens & credentials
 secrets/
 *.token
@@ -44,6 +39,5 @@ request_token*
 kite_token*
 *.pem
 *.key
-
 # Reference doc, not source
 build-plan.html

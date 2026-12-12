@@ -1,16 +1,13 @@
-"""Step 7 - connect the Kite Ticker in full mode and watch one order book.
-
+"""
+Step 7 - connect the Kite Ticker in full mode and watch one order book.
 A diagnostic, not a component. Delete it and nothing breaks. It exists to
 prove four things in thirty seconds, before you build anything that depends
 on them:
-
   1. the access token works on the WEBSOCKET, not only on REST
   2. "full" mode really does carry 5 levels of depth on each side
   3. the tokens in universe.yaml point at the stocks you think they do
   4. ticks keep arriving, and at roughly what rate
-
 It collects nothing and writes nothing. Everything it prints is thrown away.
-
     python -m trading.tick_probe
     python -m trading.tick_probe --symbol SBIN --seconds 30
 """
@@ -23,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from trading.kite_client import get_ticker
+from trading.kite_client import get_ticker, to_ist
 from trading.universe import load_universe
 IST = timezone(timedelta(hours=5, minutes=30))
 QUIET_WARNING_AFTER = 15.0
@@ -34,7 +31,7 @@ def fmt_qty(value) -> str:
     return "         -" if value is None else f"{value:>10,d}"
 def render(symbol: str, tick: dict) -> str:
     """One frame of the order book, as a text ladder."""
-    stamp = tick.get("exchange_timestamp") or datetime.now(IST)
+    stamp = to_ist(tick.get("exchange_timestamp")) or datetime.now(IST)
     ltp = tick.get("last_price")
     volume = tick.get("volume_traded")
     change = tick.get("change")
@@ -49,8 +46,6 @@ def render(symbol: str, tick: dict) -> str:
     if not depth:
         out.append("  (no depth - this is an index, not a stock)")
         return "\n".join(out)
-    # Kite pads unused levels with price 0.0. That is absence, not an
-    # order, so it must not be drawn as a rung on the ladder.
     bids = [l for l in (depth.get("buy") or []) if l.get("price")]
     asks = [l for l in (depth.get("sell") or []) if l.get("price")]
     if not bids and not asks:

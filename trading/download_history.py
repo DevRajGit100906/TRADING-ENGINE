@@ -1,20 +1,15 @@
 """Step 9 - pull a year of minute candles for the universe.
-
     data/candles/INFY/2026-11.parquet
-
 One file per symbol per month. Months are a good unit: small enough to load
 one while debugging, big enough that a year is 13 files and not 250.
-
 A candle is a SUMMARY of a minute - first, highest, lowest and last price,
 plus total volume. It carries no order book and no individual trades. This is
 what the alpha model trains on; it is not something the matching engine can
 consume, because an engine needs orders and a candle has none.
-
 Three constraints shape this script, all from Kite:
   1. roughly 3 requests per second on the historical API
   2. minute data must be requested in short date ranges - 30 days here
   3. the pre-open auction (09:00-09:15) comes back too, and must be dropped
-
     python -m trading.download_history
     python -m trading.download_history --symbols INFY,TCS --years 2 --force
 """
@@ -66,11 +61,9 @@ def fetch_window(kite, token: int, start: date, end: date) -> list[dict]:
     return []
 def in_session(stamp) -> bool:
     """Keep 09:15 up to but NOT including 15:30.
-
     A minute candle is stamped at the minute it OPENS, so 15:29 is the last
     real one. Anything before 09:15 is the pre-open call auction - not
-    continuous trading, and it would poison any model that assumes a normal
-    order book.
+    continuous trading, and it would poison any model that assumes a normal order book.
     """
     t = stamp.time()
     return SESSION_OPEN <= t < SESSION_CLOSE
